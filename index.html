@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quét căn cước – TAND khu vực 10</title>
+<link rel="stylesheet" href="giaodien.css">
+</head>
+<body>
+<header><div><div class="t">TÒA ÁN NHÂN DÂN KHU VỰC 10 - CẦN THƠ</div><div class="s">Quét căn cước người đến liên hệ – dành cho cán bộ</div></div></header>
+<main>
+  <div id="vDN" class="card hide">
+    <h2>Đăng nhập cán bộ</h2>
+    <div class="muted">Dùng tài khoản phần mềm Quản lý hồ sơ vụ án.</div>
+    <label class="f-l">Số CCCD</label><input class="f" id="dnSo" inputmode="numeric" autocomplete="username" maxlength="12">
+    <label class="f-l">Mật khẩu</label><input class="f" id="dnMk" type="password" autocomplete="current-password">
+    <button class="btn pri big" id="dnOk" style="margin-top:14px">Đăng nhập</button>
+  </div>
+
+  <div id="vQ" class="hide">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="muted">Cán bộ: <b id="cbTen"></b></div><button class="btn" id="dx" style="padding:6px 10px;font-size:13px">Đăng xuất</button></div>
+      <div class="muted" style="margin:12px 0 6px">Mục đích đến Tòa án <b style="color:#b91c1c">*</b></div>
+      <div class="row" id="md">
+        <button class="btn" data-md="Theo giấy triệu tập">Theo giấy triệu tập</button>
+        <button class="btn" data-md="Liên hệ thủ tục tố tụng">Liên hệ thủ tục tố tụng</button>
+      </div>
+    </div>
+    <div class="card" id="camCard">
+      <div class="cam hide" id="camBox"><video id="vid"></video><div class="khung"></div><div class="goi">Đưa mã QR trên căn cước vào khung</div></div>
+      <button class="btn pri big" id="batCam" style="margin-top:10px">Bật camera quét căn cước</button>
+      <div class="row" style="margin-top:8px"><button class="btn hide" id="tatCam">Tắt camera</button>
+        <label class="btn" style="cursor:pointer">Chụp ảnh mã QR<input type="file" id="anh" accept="image/*" capture="environment" hidden></label></div>
+    </div>
+    <div id="kq"></div>
+    <div class="muted" id="dem" style="text-align:center"></div>
+  </div>
+</main>
+<div id="tb" class="hide"></div>
+<script src="chung.js"></script>
+<script>
+let TK = '', MD = '', may = null;
+const luu = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+function tb(s) { const t = $('#tb'); t.textContent = s; t.classList.remove('hide'); clearTimeout(tb.h); tb.h = setTimeout(() => t.classList.add('hide'), 4000); }
+function veMD() { document.querySelectorAll('#md [data-md]').forEach(b => b.classList.toggle('sel', b.dataset.md === MD)); }
+function hienDN() { $('#vQ').classList.add('hide'); $('#vDN').classList.remove('hide'); }
+function hienQ(ten) { $('#cbTen').textContent = ten || ''; $('#vDN').classList.add('hide'); $('#vQ').classList.remove('hide'); }
+function hetPhien() { TK = ''; luu.set('kv10_tk', ''); if (may) may.dung(); hienDN(); tb('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.'); }
+
+async function khoiDong() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('md')) MD = h.get('md');
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  veMD();
+  try {
+    if (h.get('t')) { const r = await goiMayChu('ticket', { ticket: h.get('t') }); TK = r.token; luu.set('kv10_tk', TK); hienQ(r.hoTen); return batCam(); }
+    TK = luu.get('kv10_tk');
+    if (TK) { const r = await goiMayChu('scanMe', {}, TK); return hienQ(r.hoTen); }
+  } catch (e) { TK = ''; luu.set('kv10_tk', ''); tb(e.message); }
+  hienDN();
+}
+$('#dnOk').onclick = async () => {
+  const so = $('#dnSo').value.replace(/\D/g, ''), mk = $('#dnMk').value;
+  if (!so || !mk) return tb('Nhập số CCCD và mật khẩu.');
+  $('#dnOk').disabled = true;
+  try { const r = await goiMayChu('login', { cccd: so, password: mk }); TK = r.token; luu.set('kv10_tk', TK); $('#dnMk').value = ''; const me = await goiMayChu('scanMe', {}, TK); hienQ(me.hoTen); }
+  catch (e) { tb(e.message); } finally { $('#dnOk').disabled = false; }
+};
+$('#dx').onclick = () => { TK = ''; luu.set('kv10_tk', ''); if (may) may.dung(); hienDN(); };
+document.querySelectorAll('#md [data-md]').forEach(b => b.onclick = () => { MD = b.dataset.md; veMD(); });
+
+async function batCam() {
+  if (!MD) { tb('Chọn mục đích đến Tòa án trước khi quét.'); return; }
+  $('#kq').innerHTML = '';
+  may = may || new MayQuet($('#vid'), xuLy);
+  $('#camBox').classList.remove('hide'); $('#batCam').classList.add('hide'); $('#tatCam').classList.remove('hide');
+  try { await may.batDau(); } catch (e) { tatCam(); tb(e.message); }
+}
+function tatCam() { if (may) may.dung(); $('#camBox').classList.add('hide'); $('#batCam').classList.remove('hide'); $('#tatCam').classList.add('hide'); }
+$('#batCam').onclick = batCam;
+$('#tatCam').onclick = tatCam;
+$('#anh').onclick = e => { if (!MD) { e.preventDefault(); tb('Chọn mục đích đến Tòa án trước khi quét.'); } };
+$('#anh').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  tb('Đang đọc mã QR…');
+  try { const info = await docAnh(f); if (info) { tatCam(); xuLy(info); } else tb('Không đọc được mã QR. Chụp gần, rõ nét, đủ sáng vùng mã QR rồi thử lại.'); } catch (x) { tb(x.message); }
+};
+
+async function xuLy(info) {
+  tatCam();
+  $('#kq').innerHTML = `<div class="card ok"><h2 style="margin-bottom:6px">${esc(info.hoTen)}</h2><div class="kv"><b>Số CCCD</b><span>${esc(info.cccd)}</span><b>Ngày sinh</b><span>${esc(info.ngaySinh)}</span><b>Giới tính</b><span>${esc(info.gioiTinh)}</span><b>Nơi cư trú</b><span>${esc(info.diaChi)}</span></div><div class="muted" style="margin-top:8px">Đang đối chiếu hồ sơ…</div></div>`;
+  let r;
+  try { r = await goiMayChu('visitScan', { cccd: info.cccd, hoTen: info.hoTen, namSinh: info.namSinh, ngaySinh: info.ngaySinh, gioiTinh: info.gioiTinh, diaChi: info.diaChi, mucDich: MD }, TK); }
+  catch (e) { if (e.auth) return hetPhien(); $('#kq').innerHTML += `<div class="card bad">${esc(e.message)}</div>`; return nutTiep(); }
+  const ds = r.matches || [];
+  const kieu = { cccd: 'Trùng số CCCD', 'ten-nam': 'Trùng họ tên, năm sinh', ten: 'Chỉ trùng họ tên – cần kiểm tra' };
+  const kq = ds.length ? `<div class="card"><h2>Có hồ sơ: ${ds.length} vụ việc</h2>${ds.map(x => `<div class="vu"><b>${esc(x.soThuLy)}</b><span class="chip">${esc(kieu[x.match] || '')}</span>
+      <div>${esc(x.loaiTen)}${x.quanHe ? ' · ' + esc(x.quanHe) : ''}</div>
+      <div class="muted">${esc(x.vaiTro || 'Đương sự')} · Thẩm phán: <b>${esc(x.thamPhan || 'chưa phân công')}</b>${x.thuKy ? ' · Thư ký: ' + esc(x.thuKy) : ''}</div>
+      <div class="muted">${esc(x.trangThai || '')}</div></div>`).join('')}</div>`
+    : `<div class="card warn"><h2>Chưa có thông tin</h2><div class="muted">Không tìm thấy người này trong hồ sơ vụ án.</div></div>`;
+  $('#kq').innerHTML = $('#kq').innerHTML.replace('Đang đối chiếu hồ sơ…', 'Đã ghi vào sổ người đến liên hệ' + (r.visit ? ' lúc ' + esc(r.visit.gio) : '') + '.') + kq;
+  if (r.list) $('#dem').textContent = 'Hôm nay: ' + r.list.length + ' lượt người đến liên hệ.';
+  nutTiep();
+}
+function nutTiep() { $('#kq').insertAdjacentHTML('beforeend', '<button class="btn pri big" id="tiep">Quét người tiếp theo</button>'); $('#tiep').onclick = batCam; }
+khoiDong();
+</script>
+</body>
+</html>
