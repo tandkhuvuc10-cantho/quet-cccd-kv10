@@ -38,6 +38,7 @@
     <div style="font-size:54px;line-height:1">✓</div>
     <h2 id="xTen" style="margin-top:8px"></h2>
     <div id="xGio" style="font-size:17px"></div>
+    <div id="xStt" class="hide" style="margin-top:14px">Số thứ tự nộp đơn khởi kiện của ông/bà<div id="xSo" style="font-size:72px;font-weight:800;line-height:1.1;color:#7f1d1d"></div></div>
     <p>Vui lòng chờ cán bộ tiếp dân hướng dẫn.</p>
     <button class="btn big" id="lai">Khai cho người khác</button>
   </div>
@@ -94,6 +95,7 @@ $('#gui').onclick = async () => {
     const r = await goiMayChu('kiosk', { k: K, cccd: INFO.cccd, hoTen: INFO.hoTen, namSinh: INFO.namSinh, ngaySinh: INFO.ngaySinh, gioiTinh: INFO.gioiTinh, diaChi: INFO.diaChi, mucDich: MD, noiDung: $('#nd').value.trim(), dongY: true });
     $('#xTen').textContent = r.hoTen;
     $('#xGio').textContent = 'Tòa án đã ghi nhận lúc ' + r.gio + '.';
+    $('#xSo').textContent = r.stt || ''; $('#xStt').classList.toggle('hide', !r.stt);
     $('#vKhai').classList.add('hide'); $('#vXong').classList.remove('hide');
   } catch (e) { tb(e.message); }
   finally { $('#gui').textContent = 'Gửi thông tin'; kiemGui(); }

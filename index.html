@@ -96,11 +96,12 @@ async function xuLy(info) {
   catch (e) { if (e.auth) return hetPhien(); $('#kq').innerHTML += `<div class="card bad">${esc(e.message)}</div>`; return nutTiep(); }
   const ds = r.matches || [];
   const kieu = { cccd: 'Trùng số CCCD', 'ten-nam': 'Trùng họ tên, năm sinh', ten: 'Chỉ trùng họ tên – cần kiểm tra' };
-  const kq = ds.length ? `<div class="card"><h2>Có hồ sơ: ${ds.length} vụ việc</h2>${ds.map(x => `<div class="vu"><b>${esc(x.soThuLy)}</b><span class="chip">${esc(kieu[x.match] || '')}</span>
+  const so = r.visit && r.visit.stt && r.visit.mucDich === 'Nộp đơn khởi kiện' ? `<div class="card" style="text-align:center">Số thứ tự nộp đơn khởi kiện<div style="font-size:56px;font-weight:800;line-height:1.1;color:#7f1d1d">${esc(r.visit.stt)}</div></div>` : '';
+  const kq = so + (ds.length ? `<div class="card"><h2>Có hồ sơ: ${ds.length} vụ việc</h2>${ds.map(x => `<div class="vu"><b>${esc(x.soThuLy)}</b><span class="chip">${esc(kieu[x.match] || '')}</span>
       <div>${esc(x.loaiTen)}${x.quanHe ? ' · ' + esc(x.quanHe) : ''}</div>
       <div class="muted">${esc(x.vaiTro || 'Đương sự')} · Thẩm phán: <b>${esc(x.thamPhan || 'chưa phân công')}</b>${x.thuKy ? ' · Thư ký: ' + esc(x.thuKy) : ''}</div>
       <div class="muted">${esc(x.trangThai || '')}</div></div>`).join('')}</div>`
-    : `<div class="card warn"><h2>Chưa có thông tin</h2><div class="muted">Không tìm thấy người này trong hồ sơ vụ án.</div></div>`;
+    : `<div class="card warn"><h2>Chưa có thông tin</h2><div class="muted">Không tìm thấy người này trong hồ sơ vụ án.</div></div>`);
   $('#kq').innerHTML = $('#kq').innerHTML.replace('Đang đối chiếu hồ sơ…', 'Đã ghi vào sổ người đến liên hệ' + (r.visit ? ' lúc ' + esc(r.visit.gio) : '') + '.') + kq;
   if (r.thongBao && r.thongBao.length) tb('Đã gửi email báo: ' + r.thongBao.join(', '));
   else if (r.visit && r.visit.canhBao) tb(r.visit.canhBao);
