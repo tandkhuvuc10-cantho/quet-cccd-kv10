@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Quét căn cước – TAND khu vực 10</title>
-<link rel="stylesheet" href="giaodien.css">
+<link rel="stylesheet" href="giaodien.css?v=20261224">
 </head>
 <body>
 <header><div><div class="t">TÒA ÁN NHÂN DÂN KHU VỰC 10 - CẦN THƠ</div><div class="s">Quét căn cước người đến liên hệ – dành cho cán bộ</div></div></header>
@@ -25,10 +25,11 @@
       <div class="row" id="md">
         <button class="btn" data-md="Theo giấy triệu tập">Theo giấy triệu tập</button>
         <button class="btn" data-md="Liên hệ thủ tục tố tụng">Liên hệ thủ tục tố tụng</button>
+        <button class="btn" data-md="Nộp đơn khởi kiện">Nộp đơn khởi kiện</button>
       </div>
     </div>
     <div class="card" id="camCard">
-      <div class="cam hide" id="camBox"><video id="vid"></video><div class="khung"></div><div class="goi">Đưa mã QR trên căn cước vào khung</div></div>
+      <div class="cam hide" id="camBox"><video id="vid"></video><div class="khung"></div><div class="goi">Đưa thẻ vào khung, cách 10–15 cm</div></div>
       <button class="btn pri big" id="batCam" style="margin-top:10px">Bật camera quét căn cước</button>
       <div class="row" style="margin-top:8px"><button class="btn hide" id="tatCam">Tắt camera</button>
         <label class="btn" style="cursor:pointer">Chụp ảnh mã QR<input type="file" id="anh" accept="image/*" capture="environment" hidden></label></div>
@@ -38,7 +39,7 @@
   </div>
 </main>
 <div id="tb" class="hide"></div>
-<script src="chung.js"></script>
+<script src="chung.js?v=20261224"></script>
 <script>
 let TK = '', MD = '', may = null;
 const luu = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
@@ -101,6 +102,8 @@ async function xuLy(info) {
       <div class="muted">${esc(x.trangThai || '')}</div></div>`).join('')}</div>`
     : `<div class="card warn"><h2>Chưa có thông tin</h2><div class="muted">Không tìm thấy người này trong hồ sơ vụ án.</div></div>`;
   $('#kq').innerHTML = $('#kq').innerHTML.replace('Đang đối chiếu hồ sơ…', 'Đã ghi vào sổ người đến liên hệ' + (r.visit ? ' lúc ' + esc(r.visit.gio) : '') + '.') + kq;
+  if (r.thongBao && r.thongBao.length) tb('Đã gửi email báo: ' + r.thongBao.join(', '));
+  else if (r.visit && r.visit.canhBao) tb(r.visit.canhBao);
   if (r.list) $('#dem').textContent = 'Hôm nay: ' + r.list.length + ' lượt người đến liên hệ.';
   nutTiep();
 }

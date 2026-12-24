@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Khai báo người đến liên hệ Tòa án</title>
-<link rel="stylesheet" href="giaodien.css">
+<link rel="stylesheet" href="giaodien.css?v=20261224">
 </head>
 <body>
 <header><div><div class="t" id="tenToa">TÒA ÁN NHÂN DÂN KHU VỰC 10 - CẦN THƠ</div><div class="s">Khai báo người đến liên hệ</div></div></header>
@@ -18,7 +18,7 @@
     </div>
     <div class="card">
       <h2>2. Quét mã QR trên căn cước</h2>
-      <div class="cam hide" id="camBox"><video id="vid"></video><div class="khung"></div><div class="goi">Đưa mã QR ở mặt trước thẻ vào khung, giữ yên</div></div>
+      <div class="cam hide" id="camBox"><video id="vid"></video><div class="khung"></div><div class="goi">Đưa mặt trước thẻ vào khung, cách 10–15 cm</div></div>
       <div id="tt" class="hide"></div>
       <button class="btn pri big" id="batCam" style="margin-top:10px">Bật camera</button>
       <div class="row" style="margin-top:8px"><button class="btn hide" id="tatCam">Tắt camera</button>
@@ -43,7 +43,7 @@
   </div>
 </main>
 <div id="tb" class="hide"></div>
-<script src="chung.js"></script>
+<script src="chung.js?v=20261224"></script>
 <script>
 let K = '', MD = '', INFO = null, may = null;
 function tb(s) { const t = $('#tb'); t.textContent = s; t.classList.remove('hide'); clearTimeout(tb.h); tb.h = setTimeout(() => t.classList.add('hide'), 4500); }
